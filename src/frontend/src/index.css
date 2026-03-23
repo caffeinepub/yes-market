@@ -1,0 +1,68 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+    --deep-green: 0.225 0.07 163;
+    --warm-beige: 0.872 0.048 80;
+    --cream: 0.972 0.015 88;
+    --gold: 0.718 0.13 76;
+    --gold-dark: 0.22 0.055 76;
+    --background: 0.972 0.015 88;
+    --foreground: 0.15 0 0;
+    --card: 1 0 0;
+    --card-foreground: 0.15 0 0;
+    --popover: 1 0 0;
+    --popover-foreground: 0.15 0 0;
+    --primary: 0.225 0.07 163;
+    --primary-foreground: 1 0 0;
+    --secondary: 0.872 0.048 80;
+    --secondary-foreground: 0.15 0 0;
+    --muted: 0.94 0.02 80;
+    --muted-foreground: 0.45 0.02 80;
+    --accent: 0.718 0.13 76;
+    --accent-foreground: 0.15 0 0;
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0 0;
+    --border: 0.87 0.04 80;
+    --input: 0.87 0.04 80;
+    --ring: 0.718 0.13 76;
+    --chart-1: 0.646 0.222 41.116;
+    --chart-2: 0.6 0.118 184.704;
+    --chart-3: 0.398 0.07 227.392;
+    --chart-4: 0.828 0.189 84.429;
+    --chart-5: 0.769 0.188 70.08;
+    --sidebar: 0.225 0.07 163;
+    --sidebar-foreground: 1 0 0;
+    --sidebar-primary: 0.718 0.13 76;
+    --sidebar-primary-foreground: 0.15 0 0;
+    --sidebar-accent: 0.18 0.055 163;
+    --sidebar-accent-foreground: 1 0 0;
+    --sidebar-border: 0.28 0.06 163;
+    --sidebar-ring: 0.718 0.13 76;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter", sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: "Poppins", sans-serif;
+  }
+}
