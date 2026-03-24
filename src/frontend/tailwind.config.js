@@ -14,8 +14,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        heading: ["'Poppins'", "sans-serif"],
-        body: ["'Inter'", "sans-serif"],
+        heading: ["'Fraunces'", "serif"],
+        body: ["'Figtree'", "sans-serif"],
       },
       colors: {
         border: "oklch(var(--border))",

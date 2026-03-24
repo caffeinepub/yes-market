@@ -5,11 +5,15 @@ import {
   Clock,
   MapPin,
   Menu,
+  Phone,
   Star,
   X,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
+
+const MAPS_URL =
+  "https://www.google.com/maps/search/?api=1&query=651+Belmont+Ave+W+Kitchener+ON+N2M+1N7";
 
 const REVIEWS = [
   {
@@ -18,7 +22,7 @@ const REVIEWS = [
   },
   {
     name: "Valentina Malesevic",
-    text: "I received such amazing service! I was honestly stunned — truly speechless. I had forgotten my wallet, and instead of making a fuss, they were completely understanding and simply encouraged me to come back and pay later. That level of trust and kindness is rare these days.",
+    text: "I received such amazing service! I was honestly stunned — truly speechless. I had forgotten my wallet, and instead of making a fuss, they were completely understanding and simply encouraged me to come back and pay later.",
   },
   {
     name: "Melinda Aymont",
@@ -34,7 +38,7 @@ const REVIEWS = [
   },
   {
     name: "Zehra Akarvardar",
-    text: "One of my best experiences in Canada \u2014 amazing Turkish products, super friendly staff, and the baklava and \u015fekerpare were out of this world. Their hospitality made me feel right at home.",
+    text: "One of my best experiences in Canada — amazing Turkish products, super friendly staff, and the baklava and şekerpare were out of this world.",
   },
   {
     name: "Natalie Vuong",
@@ -46,16 +50,16 @@ const REVIEWS = [
   },
   {
     name: "Ikram Carpan",
-    text: "They have various snacks from different cultures with cheap prices\u2026 provided us unlimited free tea. Thank you very much for everything.",
+    text: "They have various snacks from different cultures with cheap prices… provided us unlimited free tea. Thank you very much for everything.",
   },
   {
     name: "Arsalan Ali",
-    text: "Best Middle Eastern Market\u2026 clean store and very reasonable prices definitely I would recommend to anyone.",
+    text: "Best Middle Eastern Market… clean store and very reasonable prices definitely I would recommend to anyone.",
   },
 ];
 
 const WHY_ITEMS = [
-  "Family-owned \u2014 real people who care",
+  "Family-owned — real people who care",
   "Genuine hospitality (not corporate service)",
   "Unique imported products you won't find elsewhere",
   "Affordable pricing on high-quality goods",
@@ -65,38 +69,54 @@ const WHY_ITEMS = [
 
 const PRODUCTS = [
   {
-    emoji: "\uD83E\uDD50",
+    emoji: "🥐",
     title: "Fresh Bakery & Pastries",
-    desc: "Baklava, b\u00f6rek, and traditional sweets made fresh and full of flavor.",
+    desc: "Baklava, börek, and traditional sweets made fresh and full of flavor.",
     img: "/assets/generated/bakery-pastries.dim_600x500.jpg",
   },
   {
-    emoji: "\uD83E\uDDC0",
+    emoji: "🧀",
     title: "Authentic Groceries",
     desc: "Cheeses, olives, spices, and pantry essentials you won't find in big chains.",
     img: "/assets/generated/authentic-groceries.dim_600x500.jpg",
   },
   {
-    emoji: "\uD83C\uDF6C",
+    emoji: "🍬",
     title: "Snacks & Treats",
     desc: "Unique chocolates, candies, and drinks from around the world.",
     img: "/assets/generated/snacks-treats.dim_600x500.jpg",
   },
   {
-    emoji: "\uD83E\uDDCA",
+    emoji: "🧊",
     title: "Frozen & Ready Meals",
-    desc: "Quick, delicious meals like manti and more \u2014 ready when you are.",
+    desc: "Quick, delicious meals like manti and more — ready when you are.",
     img: null,
   },
 ];
 
+const HOURS = [
+  { day: "Monday", time: "9 a.m. – 8 p.m." },
+  { day: "Tuesday", time: "9 a.m. – 8 p.m." },
+  { day: "Wednesday", time: "9 a.m. – 8 p.m." },
+  { day: "Thursday", time: "9 a.m. – 8 p.m." },
+  { day: "Friday", time: "9 a.m. – 8 p.m." },
+  { day: "Saturday", time: "9 a.m. – 8 p.m." },
+  { day: "Sunday", time: "9 a.m. – 8 p.m." },
+];
+
+// Map JS getDay() (0=Sun..6=Sat) to HOURS index (0=Mon..6=Sun)
+const todayHoursIndex = (() => {
+  const d = new Date().getDay();
+  return d === 0 ? 6 : d - 1;
+})();
+
 const NAV_LINKS = ["home", "about", "products", "reviews", "location"] as const;
 
-function StarRow() {
+function StarRow({ size = 4 }: { size?: number }) {
   return (
     <div className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className="w-4 h-4 fill-gold text-gold" />
+        <Star key={i} className={`w-${size} h-${size} fill-gold text-gold`} />
       ))}
     </div>
   );
@@ -113,9 +133,9 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
       data-ocid="welcome.modal"
     >
       <motion.div
-        initial={{ scale: 0.9, opacity: 0, y: 20 }}
+        initial={{ scale: 0.92, opacity: 0, y: 24 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.9, opacity: 0, y: 20 }}
+        exit={{ scale: 0.92, opacity: 0, y: 24 }}
         transition={{ type: "spring", damping: 25, stiffness: 300 }}
         className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full relative"
         onClick={(e) => e.stopPropagation()}
@@ -129,13 +149,14 @@ function WelcomePopup({ onClose }: { onClose: () => void }) {
         >
           <X className="w-5 h-5 text-foreground/60" />
         </button>
-        <div className="text-4xl mb-4">\uD83C\uDF1F</div>
+        <div className="text-4xl mb-4">🌟</div>
         <h2 className="font-heading font-bold text-2xl text-deep-green mb-2">
           Welcome to Yes Market!
         </h2>
         <p className="text-foreground/70 mb-6 leading-relaxed">
-          First time visiting? Discover something new today \u2014 from fresh
-          baklava to hard-to-find imported goods.
+          First time visiting? Discover something new today — from fresh baklava
+          to hard-to-find imported goods straight from Turkey, the Middle East,
+          and Europe.
         </p>
         <button
           type="button"
@@ -198,29 +219,36 @@ export default function App() {
       </AnimatePresence>
 
       {/* Announcement Bar */}
-      <div className="bg-deep-green text-white text-center py-2 px-4 text-sm font-medium sticky top-0 z-40">
-        <span className="text-gold">\u2B50</span> Rated 5 Stars by KW Locals
-        \u2014 Come See Why
+      <div className="bg-deep-green text-white text-center py-2 px-4 text-sm font-medium sticky top-0 z-40 flex items-center justify-center gap-2">
+        <Star className="w-4 h-4 fill-gold text-gold flex-shrink-0" />
+        <span>Rated 5 Stars by KW Locals &mdash; Come See Why</span>
+        <Star className="w-4 h-4 fill-gold text-gold flex-shrink-0" />
       </div>
 
       {/* Nav */}
       <nav
-        className={`sticky top-9 z-40 w-full transition-all duration-300 ${scrolled ? "bg-deep-green/95 backdrop-blur-sm shadow-lg" : "bg-deep-green"}`}
+        className={`sticky top-9 z-40 w-full transition-all duration-300 ${
+          scrolled
+            ? "bg-deep-green/95 backdrop-blur-sm shadow-lg"
+            : "bg-deep-green"
+        }`}
         data-ocid="nav.panel"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+          {/* Logo */}
           <button
             type="button"
             onClick={() => scrollTo("home")}
             className="flex items-center gap-2"
             data-ocid="nav.link"
           >
-            <span className="text-gold text-xl">\u262A</span>
+            <span className="text-gold text-xl">☪</span>
             <span className="font-heading font-bold text-xl text-white">
               Yes Market
             </span>
           </button>
 
+          {/* Desktop links */}
           <div className="hidden md:flex items-center gap-8">
             {NAV_LINKS.map((id) => (
               <button
@@ -236,7 +264,7 @@ export default function App() {
           </div>
 
           <a
-            href="https://www.google.com/maps/search/?api=1&query=651+Belmont+Ave+W+Kitchener+ON+N2M+1N7"
+            href={MAPS_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="hidden md:inline-flex items-center gap-1.5 bg-gold text-gold-dark font-heading font-bold text-sm px-5 py-2 rounded-full hover:opacity-90 transition-opacity"
@@ -261,6 +289,7 @@ export default function App() {
           </button>
         </div>
 
+        {/* Mobile menu */}
         <AnimatePresence>
           {mobileOpen && (
             <motion.div
@@ -281,7 +310,7 @@ export default function App() {
                   </button>
                 ))}
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=651+Belmont+Ave+W+Kitchener+ON+N2M+1N7"
+                  href={MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 bg-gold text-gold-dark font-heading font-bold text-sm px-5 py-2.5 rounded-full"
@@ -316,7 +345,7 @@ export default function App() {
             transition={{ duration: 0.7 }}
             className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-tight mb-6"
           >
-            Experience a Taste of Home \u2014{" "}
+            Experience a Taste of Home —{" "}
             <span className="text-gold">Right Here in Kitchener-Waterloo</span>
           </motion.h1>
           <motion.p
@@ -325,9 +354,9 @@ export default function App() {
             transition={{ duration: 0.7, delay: 0.15 }}
             className="text-white/85 text-lg sm:text-xl max-w-2xl mx-auto mb-8 leading-relaxed"
           >
-            Authentic Turkish, Middle Eastern & European foods. Fresh pastries,
-            hard-to-find groceries, and a warm, welcoming experience you won't
-            find anywhere else.
+            Authentic Turkish, Middle Eastern &amp; European foods. Fresh
+            pastries, hard-to-find groceries, and a warm, welcoming experience
+            you won't find anywhere else.
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -341,7 +370,7 @@ export default function App() {
               className="bg-gold text-gold-dark font-heading font-bold text-base px-8 py-3.5 rounded-full hover:opacity-90 transition-opacity shadow-lg"
               data-ocid="hero.primary_button"
             >
-              \uD83D\uDC49 Visit Us Today
+              👉 Visit Us Today
             </button>
             <button
               type="button"
@@ -349,7 +378,7 @@ export default function App() {
               className="border-2 border-white text-white font-heading font-semibold text-base px-8 py-3.5 rounded-full hover:bg-white/10 transition-colors"
               data-ocid="hero.secondary_button"
             >
-              \uD83D\uDCCD Find Our Location
+              📍 Find Our Location
             </button>
           </motion.div>
           <motion.p
@@ -358,8 +387,7 @@ export default function App() {
             transition={{ duration: 0.7, delay: 0.45 }}
             className="text-gold text-sm font-medium mb-10"
           >
-            \uD83D\uDD25 Fresh items and pastries sell out daily \u2014 come
-            early!
+            🔥 Fresh items and pastries sell out daily — come early!
           </motion.p>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -415,14 +443,20 @@ export default function App() {
               More Than a Grocery Store
             </h2>
             <p className="text-foreground/70 text-base leading-relaxed mb-4">
-              Yes Market isn't just a place to shop \u2014 it's a place to
+              Yes Market isn&apos;t just a place to shop — it&apos;s a place to
               discover, connect, and feel at home.
             </p>
+            <p className="text-foreground/70 text-base leading-relaxed mb-4">
+              We&apos;re a family-run local market bringing authentic flavors
+              from Turkey, the Middle East, and Europe to the KW community.
+              Whether you&apos;re looking for nostalgic tastes from back home or
+              something new to try, you&apos;ll always find something special
+              here.
+            </p>
             <p className="text-foreground/70 text-base leading-relaxed mb-8">
-              We're a family-run local market bringing authentic flavors from
-              Turkey, the Middle East, and Europe to the KW community. Whether
-              you're looking for nostalgic tastes from back home or something
-              new to try, you'll always find something special here.
+              From fresh-baked baklava and börek to specialty cheeses, spices,
+              and imported pantry staples — everything here is chosen with care
+              and offered with warmth.
             </p>
             <button
               type="button"
@@ -430,7 +464,7 @@ export default function App() {
               className="bg-deep-green text-white font-heading font-semibold px-7 py-3 rounded-full hover:opacity-90 transition-opacity"
               data-ocid="about.primary_button"
             >
-              Discover More
+              Discover Our Products
             </button>
           </motion.div>
         </div>
@@ -445,6 +479,9 @@ export default function App() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
+            <p className="text-gold uppercase text-xs font-heading font-bold tracking-widest mb-3">
+              What We Carry
+            </p>
             <h2 className="font-heading font-bold text-3xl sm:text-4xl text-deep-green">
               A Store Full of Hidden Gems
             </h2>
@@ -472,7 +509,7 @@ export default function App() {
                     className="w-full h-52 flex items-center justify-center text-5xl"
                     style={{
                       background:
-                        "linear-gradient(135deg, #0F3A2F 0%, #1a5c48 60%, #D2A84A 100%)",
+                        "linear-gradient(135deg, oklch(0.225 0.07 163) 0%, oklch(0.3 0.09 163) 60%, oklch(0.718 0.13 76) 100%)",
                     }}
                   >
                     {product.emoji}
@@ -501,10 +538,13 @@ export default function App() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="font-heading font-bold text-3xl sm:text-4xl text-deep-green mb-3">
+            <p className="text-gold uppercase text-xs font-heading font-bold tracking-widest mb-3">
+              Customer Love
+            </p>
+            <h2 className="font-heading font-bold text-3xl sm:text-4xl text-deep-green mb-4">
               Why Everyone Loves Yes Market
             </h2>
-            <div className="flex justify-center gap-0.5 mt-2">
+            <div className="flex justify-center gap-1">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Star key={i} className="w-5 h-5 fill-gold text-gold" />
               ))}
@@ -538,6 +578,7 @@ export default function App() {
             </AnimatePresence>
           </div>
 
+          {/* Pagination */}
           <div className="flex items-center justify-center gap-4">
             <button
               type="button"
@@ -556,7 +597,9 @@ export default function App() {
                   type="button"
                   key={i}
                   onClick={() => setReviewPage(i)}
-                  className={`w-2.5 h-2.5 rounded-full transition-colors ${i === reviewPage ? "bg-gold" : "bg-deep-green/30"}`}
+                  className={`w-2.5 h-2.5 rounded-full transition-colors ${
+                    i === reviewPage ? "bg-gold" : "bg-deep-green/30"
+                  }`}
                   aria-label={`Page ${i + 1}`}
                 />
               ))}
@@ -585,6 +628,9 @@ export default function App() {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
+            <p className="text-gold uppercase text-xs font-heading font-bold tracking-widest mb-3">
+              Our Promise
+            </p>
             <h2 className="font-heading font-bold text-3xl sm:text-4xl text-deep-green">
               What Makes Us Different
             </h2>
@@ -611,7 +657,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* Experience */}
+      {/* Experience Callout */}
       <section className="py-24 px-4 bg-deep-green">
         <div className="max-w-3xl mx-auto text-center">
           <motion.div
@@ -619,19 +665,22 @@ export default function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
+            <p className="text-gold/80 uppercase text-xs font-heading font-bold tracking-widest mb-6">
+              The Yes Market Experience
+            </p>
             <h2 className="font-heading font-bold text-3xl sm:text-4xl text-white mb-6">
               Step Inside Something Different
             </h2>
             <p className="text-white/75 text-lg leading-relaxed mb-4">
-              From the moment you walk in, you'll notice the difference \u2014
+              From the moment you walk in, you&apos;ll notice the difference —
               friendly faces, the smell of fresh pastries, and shelves full of
-              discoveries.
+              discoveries waiting for you.
             </p>
-            <p className="text-white/75 text-lg leading-relaxed mb-2">
-              This isn't a big-box store.
+            <p className="text-white/75 text-lg leading-relaxed mb-6">
+              This isn&apos;t a big-box store. This isn&apos;t a chain.
             </p>
             <p className="text-gold font-heading font-semibold text-xl">
-              This is your neighborhood market \u2014 with soul.
+              This is your neighborhood market — with soul.
             </p>
           </motion.div>
         </div>
@@ -645,16 +694,20 @@ export default function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
+            <p className="text-gold uppercase text-xs font-heading font-bold tracking-widest mb-3">
+              Find Us
+            </p>
             <h2 className="font-heading font-bold text-3xl sm:text-4xl text-deep-green mb-3">
               Visit Yes Market
             </h2>
             <p className="text-foreground/60 mb-10">
-              Come explore one of KW's best hidden gems.
+              Come explore one of KW&apos;s best hidden gems.
             </p>
             <div
               className="bg-white rounded-2xl shadow-card p-8 text-left"
               data-ocid="location.card"
             >
+              {/* Address */}
               <div className="flex items-start gap-4 mb-6">
                 <div className="w-10 h-10 rounded-full bg-deep-green/10 flex items-center justify-center flex-shrink-0">
                   <MapPin className="w-5 h-5 text-deep-green" />
@@ -668,21 +721,49 @@ export default function App() {
                   </p>
                 </div>
               </div>
+
+              {/* Hours */}
               <div className="flex items-start gap-4 mb-8">
-                <div className="w-10 h-10 rounded-full bg-deep-green/10 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-full bg-deep-green/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                   <Clock className="w-5 h-5 text-deep-green" />
                 </div>
-                <div>
-                  <p className="font-heading font-semibold text-deep-green mb-1">
-                    Hours
-                  </p>
-                  <p className="text-foreground/65">
-                    Contact us for current store hours
-                  </p>
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-3">
+                    <p className="font-heading font-semibold text-deep-green">
+                      Hours
+                    </p>
+                    <span className="inline-flex items-center gap-1.5 bg-deep-green/10 text-deep-green text-xs font-heading font-bold px-2.5 py-1 rounded-full">
+                      <span className="w-1.5 h-1.5 rounded-full bg-deep-green inline-block" />
+                      Open 7 days a week
+                    </span>
+                  </div>
+                  <ul className="space-y-1.5">
+                    {HOURS.map((row, i) => (
+                      <li
+                        key={row.day}
+                        className={`flex justify-between items-center text-sm ${
+                          i === todayHoursIndex
+                            ? "font-semibold text-deep-green"
+                            : "text-foreground/65"
+                        }`}
+                      >
+                        <span>
+                          {row.day}
+                          {i === todayHoursIndex && (
+                            <span className="ml-2 text-xs font-bold text-gold uppercase tracking-wide">
+                              Today
+                            </span>
+                          )}
+                        </span>
+                        <span className="tabular-nums">{row.time}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
+
               <a
-                href="https://www.google.com/maps/search/?api=1&query=651+Belmont+Ave+W+Kitchener+ON+N2M+1N7"
+                href={MAPS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full flex items-center justify-center gap-2 bg-gold text-gold-dark font-heading font-bold py-3.5 px-6 rounded-full hover:opacity-90 transition-opacity"
@@ -700,7 +781,7 @@ export default function App() {
         className="py-24 px-4"
         style={{
           background:
-            "linear-gradient(135deg, #D2A84A 0%, #c49030 55%, #b87d20 100%)",
+            "linear-gradient(135deg, oklch(0.718 0.13 76) 0%, oklch(0.65 0.12 72) 55%, oklch(0.58 0.11 68) 100%)",
         }}
       >
         <div className="max-w-3xl mx-auto text-center">
@@ -713,8 +794,9 @@ export default function App() {
               Your New Favorite Market Awaits
             </h2>
             <p className="text-deep-green/75 text-lg mb-8 leading-relaxed">
-              Whether you're shopping for essentials or discovering something
-              new, Yes Market is the place you'll keep coming back to.
+              Whether you&apos;re shopping for essentials or discovering
+              something new, Yes Market is the place you&apos;ll keep coming
+              back to.
             </p>
             <button
               type="button"
@@ -722,7 +804,7 @@ export default function App() {
               className="bg-deep-green text-white font-heading font-bold text-base px-10 py-4 rounded-full hover:opacity-90 transition-opacity shadow-lg"
               data-ocid="cta.primary_button"
             >
-              \uD83D\uDC49 Visit Us Today
+              👉 Visit Us Today
             </button>
           </motion.div>
         </div>
@@ -732,9 +814,10 @@ export default function App() {
       <footer className="bg-deep-green text-white py-12 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="grid sm:grid-cols-3 gap-10 mb-10">
+            {/* Brand */}
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-gold text-xl">\u262A</span>
+                <span className="text-gold text-xl">☪</span>
                 <span className="font-heading font-bold text-xl">
                   Yes Market
                 </span>
@@ -744,6 +827,8 @@ export default function App() {
                 Kitchener-Waterloo.
               </p>
             </div>
+
+            {/* Quick Links */}
             <div>
               <p className="font-heading font-semibold text-gold uppercase text-xs tracking-widest mb-4">
                 Quick Links
@@ -762,6 +847,8 @@ export default function App() {
                 ))}
               </div>
             </div>
+
+            {/* Contact */}
             <div>
               <p className="font-heading font-semibold text-gold uppercase text-xs tracking-widest mb-4">
                 Contact
@@ -770,24 +857,32 @@ export default function App() {
                 <p>651 Belmont Ave W</p>
                 <p>Kitchener, ON N2M 1N7</p>
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=651+Belmont+Ave+W+Kitchener+ON+N2M+1N7"
+                  href="tel:+12269787289"
+                  className="flex items-center gap-1.5 text-gold hover:underline"
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  (226) 978-7289
+                </a>
+                <a
+                  href={MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-gold hover:underline"
                 >
-                  Get Directions \u2192
+                  Get Directions →
                 </a>
               </div>
             </div>
           </div>
+
           <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-white/40 text-xs">
             <p>
               &copy; {new Date().getFullYear()} Yes Market. All rights reserved.
             </p>
             <p>
-              Built with \u2764\uFE0F using{" "}
+              Built with ❤️ using{" "}
               <a
-                href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(typeof window !== "undefined" ? window.location.hostname : "")}`}
+                href={`https://caffeine.ai?utm_source=caffeine-footer&utm_medium=referral&utm_content=${encodeURIComponent(window.location.hostname)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-gold transition-colors"
